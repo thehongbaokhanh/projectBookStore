@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <title>Book Store</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css"/>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+        /* CSS toàn bộ trang */
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(135deg, #83a4d4, #b6fbff);
+            color: #333;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .menu-bar {
+            background-color: #2c3e50;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 40px;
+            color: white;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .menu-bar .logo {
+            font-weight: 900;
+            font-size: 1.8rem;
+            letter-spacing: 1px;
+            user-select: none;
+        }
+
+        .menu-bar nav a {
+            color: #bdc3c7;
+            margin-left: 25px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 1.1rem;
+            transition: color 0.3s;
+        }
+
+        .menu-bar nav a:hover,
+        .menu-bar nav a.active {
+            color: #4a90e2;
+        }
+
+        .main-content {
+            flex-grow: 1;
+            padding: 20px 40px 40px;
+            max-width: 1200px;
+            margin: 20px auto 60px auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 6px 18px rgb(0 0 0 / 0.1);
+        }
+
+        h1 {
+            font-weight: 900;
+            color: #222;
+            margin: 0 0 20px 0;
+            user-select: none;
+            text-align: center;
+            text-shadow: 1px 1px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .book-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .book {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 6px 14px rgb(0 0 0 / 0.1);
+            padding: 15px;
+            width: 100%;
+            max-width: 600px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .book h2 {
+            font-size: 1.3rem;
+            margin: 0 0 12px;
+            color: #222;
+        }
+
+        .book p.author {
+            font-size: 1rem;
+            margin: 0 0 10px;
+            color: #555;
+            font-style: italic;
+        }
+
+        .book p.published {
+            font-size: 0.9rem;
+            color: #777;
+            margin: 0 0 12px;
+        }
+
+        .book p.description {
+            flex-grow: 1;
+            font-size: 0.95rem;
+            color: #444;
+            margin-bottom: 15px;
+            max-height: 120px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: normal;
+            line-height: 1.3rem;
+        }
+
+        .bottom-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .price {
+            font-weight: 800;
+            font-size: 1.2rem;
+            color: #27ae60;
+        }
+
+        .availability {
+            font-size: 0.9rem;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 20px;
+            color: white;
+        }
+
+        .available {
+            background-color: #27ae60;
+        }
+
+        .not-available {
+            background-color: #c0392b;
+        }
+
+        .quantity-container {
+            margin-top: 15px;
+            display: flex;
+            align-items: center;
+        }
+
+        .quantity-container label {
+            margin-right: 10px;
+        }
+
+        .quantity-container input[type="number"] {
+            width: 80px; /* Đã điều chỉnh chiều rộng */
+            padding: 8px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-size: 1rem;
+            text-align: center;
+            transition: border-color 0.3s;
+        }
+
+        .quantity-container input[type="number"]:focus {
+            border-color: #4a90e2;
+            outline: none;
+        }
+
+        .button {
+            background-color: #2980b9;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background-color 0.3s ease, transform 0.2s ease;
+            margin-top: 15px;
+            font-size: 1rem;
+            text-align: center;
+            display: inline-block;
+        }
+
+        .button:hover {
+            background-color: #1c5980;
+            transform: translateY(-2px);
+        }
+
+        .button:disabled {
+            background-color: #95a5a6;
+            cursor: not-allowed;
+        }
+
+        footer {
+            background-color: #2c3e50;
+            color: #bdc3c7;
+            text-align: center;
+            padding: 20px 10px;
+            font-size: 0.9rem;
+            margin-top: auto;
+            box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        footer a {
+            color: #4a90e2;
+            text-decoration: none;
+            margin: 0 8px;
+            font-weight: 600;
+        }
+
+        footer a:hover {
+            text-decoration: underline;
+        }
+
+        .footer-social {
+            margin-top: 8px;
+        }
+
+        .footer-social a {
+            margin: 0 10px;
+            color: #bdc3c7;
+            font-size: 1.4rem;
+            transition: color 0.3s ease;
+        }
+
+        .footer-social a:hover {
+            color: #4a90e2;
+        }
+
+        .footer-content {
+            max-width: 960px;
+            margin: 0 auto;
+        }
+
+        /* Dropdown menu styles */
+        #userDropdownMenu {
+            display: none; /* Ẩn menu mặc định */
+            position: absolute;
+            right: 40px; /* Đặt vị trí bên phải */
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            z-index: 1001;
+            min-width: 150px; /* Đặt chiều rộng tối thiểu */
+        }
+
+        #userDropdownMenu a {
+            display: block;
+            padding: 10px 15px;
+            color: #333;
+            text-decoration: none;
+            text-align: center; /* Căn giữa văn bản */
+            transition: background-color 0.3s;
+        }
+
+        #userDropdownMenu a:hover {
+            background-color: #f0f0f0;
+        }
+
+        .dropdown-open #userDropdownMenu {
+            display: block; /* Hiển thị menu khi mở */
+        }
+
+        #userDropdownBtn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 10px;
+            border-radius: 50%; /* Để tạo hình tròn cho nút */
+            transition: background-color 0.3s;
+            display: flex;
+            align-items: center; /* Căn giữa icon */
+            justify-content: center; /* Căn giữa icon */
+        }
+
+        #userDropdownBtn:hover {
+            background-color: rgba(255, 255, 255, 0.2); /* Hiệu ứng hover */
+        }
+
+        .user-icon {
+            width: 24px; /* Kích thước icon */
+            height: 24px;
+            color: white; /* Màu sắc icon */
+        }
+
+        /* Nút Logout */
+        #userDropdownMenu form button {
+            background-color: #e74c3c; /* Màu nền đỏ */
+            color: white; /* Màu chữ trắng */
+            border: none;
+            padding: 10px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            width: 100%; /* Chiếm toàn bộ chiều rộng */
+            transition: background-color 0.3s;
+            text-align: center; /* Căn giữa văn bản */
+        }
+
+        #userDropdownMenu form button:hover {
+            background-color: #c0392b; /* Màu nền khi hover */
+        }
+    </style>
+</head>
+<body>
+<header class="menu-bar">
+    <div class="logo">BookStore</div>
+    <nav>
+        <a th:href="@{/user}">Home</a>
+        <a th:href="@{/user}">Categories</a>
+        <a th:href="@{/user}">Best Sellers</a>
+        <a th:href="@{/user}">Your Cart</a>
+    </nav>
+    <div class="relative" id="dropdownWrapper">
+        <!-- Nút icon người dùng -->
+        <button id="userDropdownBtn">
+            <i class="fas fa-user user-icon" style="padding-top: 5px"></i> <!-- Thay đổi icon người dùng -->
+        </button>
+
+        <!-- Dropdown menu -->
+        <div id="userDropdownMenu">
+            <a href="/profile">Profile</a>
+            <a href="/settings">Settings</a>
+            <form th:action="@{/authenticate/logout}" method="get">
+                <button type="submit">Logout</button>
+            </form>
+        </div>
+    </div>
+</header>
+
+<main class="main-content">
+    <h1>Book Details</h1>
+    <form th:action="@{/user/addToCart}" method="post" id="bookForm">
+        <div class="book-container" id="bookContainer">
+            <div class="book">
+                <h2 th:text="${book.title}"></h2>
+                <p class="author" th:text="'By ' + ${book.author}"></p>
+                <p class="published" th:text="'Published: ' + ${book.published}"></p>
+                <p class="description" th:text="${book.description}"></p>
+                <div class="bottom-row">
+                    <span class="price" th:text="${book.price} + '$'"></span>
+                    <span class="availability available" th:text="'In Stock'"></span>
+                </div>
+                <div class="quantity-container">
+                    <label for="quantity">Số lượng:</label>
+                    <input type="number" id="quantity" name="quantity" min="1" th:max="${book.quantity}" th:value="1"/>
+                </div>
+                <input type="hidden" th:name="bookId" th:value="${book.id}" />
+                <div class="button-container">
+                    <button type="submit" class="button add-to-cart">Thêm vào giỏ hàng</button>
+                    <button type="button" class="button">
+                        <a th:href="@{/user}" style="text-decoration: none">
+                            Hủy yêu cầu
+                        </a>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </form>
+</main>
+
+<footer>
+    <div class="footer-content">
+        &copy; 2024 BookStore. All rights reserved.
+        <br/>
+        <a href="#">Privacy Policy</a> | <a href="#">Terms of Service</a> | <a href="#">Contact Us</a>
+        <div class="footer-social">
+            <a href="#" aria-label="Facebook" target="_blank"><i class="fab fa-facebook"></i></a>
+            <a href="#" aria-label="Twitter" target="_blank"><i class="fab fa-twitter"></i></a>
+            <a href="#" aria-label="Instagram" target="_blank"><i class="fab fa-instagram"></i></a>
+        </div>
+    </div>
+</footer>
+
+<script>
+    const btn = document.getElementById('userDropdownBtn');
+    const wrapper = document.getElementById('dropdownWrapper');
+
+    btn.addEventListener('click', function (e) {
+        e.stopPropagation(); // Ngăn sự kiện lan ra ngoài
+        wrapper.classList.toggle('dropdown-open');
+    });
+
+    // Đóng dropdown nếu click ra ngoài
+    document.addEventListener('click', function (e) {
+        if (!wrapper.contains(e.target)) {
+            wrapper.classList.remove('dropdown-open');
+        }
+    });
+</script>
+</body>
+</html>

@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Trang quản lý</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            display: flex;
+        }
+        .sidebar {
+            width: 200px;
+            background: #2c3e50;
+            color: white;
+            padding: 20px;
+            height: 100vh;
+        }
+        .sidebar a {
+            color: white;
+            display: block;
+            padding: 10px;
+            text-decoration: none;
+        }
+        .sidebar a.active, .sidebar a:hover {
+            background-color: #34495e;
+        }
+        .content {
+            padding: 20px;
+            flex: 1;
+        }
+    </style>
+</head>
+<body>
+<!-- Thanh bên -->
+<div th:fragment="sidebar">
+    <nav class="sidebar">
+        <h2>Admin</h2>
+        <a href="#" class="active">Quản lý sách</a>
+        <a href="#">Quản lý thuê sách</a>
+        <a href="#">Quản lý người dùng</a>
+        <a href="#">Thống kê</a>
+        <a href="#">Cài đặt</a>
+    </nav>
+</div>
+
+<!-- Nội dung chính -->
+<div th:fragment="layout(content)">
+    <div th:replace="layout :: sidebar"></div>
+    <div class="content" th:insert="${content}"></div>
+</div>
+</body>
+</html>

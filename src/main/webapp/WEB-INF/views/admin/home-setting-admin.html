@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Trang Admin - Cài đặt</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}"/>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #eef1f5;
+            color: #333;
+        }
+
+        .logo {
+            font-weight: 900;
+            font-size: 1.8rem;
+            letter-spacing: 1px;
+            user-select: none;
+        }
+
+        nav.sidebar {
+            width: 240px;
+            background-color: #2f3e46;
+            height: 100vh;
+            position: fixed;
+            padding: 20px 0;
+            box-shadow: 2px 0 8px rgba(0, 0, 0, 0.15);
+        }
+
+        nav.sidebar h2 {
+            color: #fff;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 24px;
+        }
+
+        nav.sidebar a {
+            display: block;
+            padding: 14px 25px;
+            color: #cfd8dc;
+            text-decoration: none;
+            transition: background 0.25s ease, color 0.25s ease;
+            font-size: 16px;
+        }
+
+        nav.sidebar a:hover,
+        nav.sidebar a.active {
+            background-color: #3d5a5f;
+            color: #fff;
+        }
+
+        main.content {
+            margin-left: 260px;
+            padding: 40px 30px;
+            min-height: 100vh;
+        }
+
+        main.content h1 {
+            font-size: 28px;
+            color: #354f52;
+            margin-bottom: 25px;
+        }
+
+        .info-box {
+            background-color: #ffffff;
+            padding: 25px 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+            max-width: 700px;
+        }
+
+        .info-item {
+            margin-bottom: 18px;
+            display: flex;
+            align-items: center;
+        }
+
+        .info-item label {
+            font-weight: 600;
+            color: #555;
+            width: 180px;
+            font-size: 16px;
+        }
+
+        .info-item span {
+            font-size: 16px;
+            color: #222;
+        }
+
+        .btn-edit {
+            margin-top: 25px;
+            display: inline-block;
+            padding: 10px 18px;
+            background-color: #52796f;
+            color: #fff;
+            text-decoration: none;
+            border-radius: 6px;
+            transition: background 0.3s ease;
+        }
+
+        .btn-edit:hover {
+            background-color: #354f52;
+        }
+    </style>
+</head>
+<body>
+
+<nav class="sidebar">
+    <h2 class="logo">Book Store</h2>
+    <a th:href="@{/admin/homeBookAdmin}">📘 Quản lý sách</a>
+    <a th:href="@{/admin/rent}">📖 Quản lý thuê sách</a>
+    <a th:href="@{/admin/homeUserAdmin}">👤 Quản lý người dùng</a>
+    <a th:href="@{/admin/homeBookAdmin}">⚙️ Cài đặt</a>
+    <a onclick="confirmLogout()" >🚪 Đăng xuất</a>
+</nav>
+
+<main class="content">
+    <h1>⚙️ Thông tin người dùng</h1>
+
+    <div class="info-box">
+        <div class="info-item">
+            <label>👤 Tên đăng nhập:</label>
+            <span th:text="${userMain.username}"></span>
+        </div>
+        <div class="info-item">
+            <label>📧 Email:</label>
+            <span th:text="${userMain.email}"></span>
+        </div>
+        <div class="info-item">
+            <label>🏷️ Vai trò:</label>
+            <span th:text="${userMain.role}"></span>
+        </div>
+
+        <a th:href="@{/admin/editUser/{id}(id=${userMain.id})}" class="btn-edit">✏️ Chỉnh sửa thông tin</a>
+    </div>
+</main>
+
+<script>
+    function confirmLogout() {
+        Swal.fire({
+            title: 'Bạn có chắc chắn muốn đăng xuất?',
+            text: "Bạn sẽ phải đăng nhập lại để tiếp tục.",
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#d33',
+            cancelButtonColor: '#3085d6',
+            confirmButtonText: 'Đăng xuất',
+            cancelButtonText: 'Hủy'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                window.location.href = '/authenticate/logout'; // Đường dẫn đến trang đăng xuất
+            }
+        });
+    }
+</script>
+</body>
+</html>

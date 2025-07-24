@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="WebContextManager">
+    <option name="state">
+      <map>
+        <entry key="file://$PROJECT_DIR$/src/main/webapp/WEB-INF/views/admin/homeAdmin.html" value="file://$PROJECT_DIR$/src/main/webapp/WEB-INF/views/admin" />
+        <entry key="file://$PROJECT_DIR$/src/main/webapp/WEB-INF/views/admin/homeUserAdmin.html" value="file://$PROJECT_DIR$/src/main/webapp/WEB-INF/views/admin" />
+        <entry key="file://$PROJECT_DIR$/src/main/webapp/WEB-INF/views/admin/layoutAdmin.html" value="file://$PROJECT_DIR$/src/main/webapp/WEB-INF/views/admin" />
+        <entry key="file://$PROJECT_DIR$/src/main/webapp/WEB-INF/views/authenticate/signIn.html" value="file://$PROJECT_DIR$/src/main/webapp/WEB-INF/views/authenticate" />
+        <entry key="file://$PROJECT_DIR$/src/main/webapp/WEB-INF/views/crud/admin/create_and_update_user.html" value="file://$PROJECT_DIR$/src/main/webapp/WEB-INF/views/crud/admin" />
+        <entry key="file://$PROJECT_DIR$/src/main/webapp/WEB-INF/views/user/homeCartUser.html" value="file://$PROJECT_DIR$/src/main/webapp/WEB-INF/views/user" />
+      </map>
+    </option>
+  </component>
+</project>

@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Thêm sách mới</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}"/>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background-color: #f5f7fa;
+            display: flex;
+            min-height: 100vh;
+        }
+
+        nav.sidebar {
+            width: 220px;
+            background-color: #2f3e46;
+            height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            padding-top: 20px;
+            box-shadow: 2px 0 5px rgba(0, 0, 0, 0.1);
+        }
+
+        nav.sidebar h2 {
+            color: #fff;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        nav.sidebar a {
+            display: block;
+            padding: 12px 20px;
+            color: #cfd8dc;
+            text-decoration: none;
+            transition: background 0.3s;
+        }
+
+        nav.sidebar a:hover,
+        nav.sidebar a.active {
+            background-color: #354f52;
+            color: #fff;
+        }
+
+        main.content {
+            margin-left: 220px;
+            padding: 40px 20px;
+            width: calc(100% - 220px);
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+        }
+
+        .form-container {
+            background-color: #fff;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 700px;
+        }
+
+        .form-container h2 {
+            margin-bottom: 25px;
+            color: #2f3e46;
+            text-align: center;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            font-weight: bold;
+            display: block;
+            margin-bottom: 6px;
+            color: #354f52;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 1rem;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+            border-color: #52796f;
+            outline: none;
+        }
+
+        .form-actions {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .btn {
+            padding: 10px 25px;
+            border: none;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 1rem;
+        }
+
+        .btn-submit {
+            background-color: #2a9d8f;
+            color: white;
+        }
+
+        .btn-submit:hover {
+            background-color: #21867a;
+        }
+
+        .btn-cancel {
+            background-color: #adb5bd;
+            color: white;
+        }
+
+        .btn-cancel:hover {
+            background-color: #868e96;
+        }
+    </style>
+</head>
+<body>
+
+<nav class="sidebar">
+    <h2>📚 Admin</h2>
+    <a th:href="@{/admin/homeBookAdmin}">📘 Quản lý sách</a>
+    <a th:href="@{/admin/rent}">📖 Quản lý thuê sách</a>
+    <a th:href="@{/admin/homeUserAdmin}">👤 Quản lý người dùng</a>
+    <a th:href="@{/admin/homeBookAdmin}">⚙️ Cài đặt</a>
+    <a href="#" onclick="confirmLogout()">🚪 Đăng xuất</a>
+</nav>
+
+<main class="content">
+    <div class="form-container">
+        <h2 th:text="${formTitle}"></h2>
+        <form th:action="@{/admin/saveBook}" method="post" th:object="${book}" >
+            <input type="hidden" th:field="*{id}"/>
+            <div class="form-group">
+                <label for="image">Hình ảnh</label>
+                <input type="text" id="image" th:field="*{image}"/>
+            </div>
+            <div class="form-group">
+                <label for="title">Tên sách</label>
+                <input type="text" id="title" th:field="*{title}" required/>
+            </div>
+            <div class="form-group">
+                <label for="author">Tác giả</label>
+                <input type="text" id="author" th:field="*{author}" required/>
+            </div>
+            <div class="form-group">
+                <label for="year">Năm xuất bản</label>
+                <input type="number" id="year" th:field="*{published}" required/>
+            </div>
+            <div class="form-group">
+                <label for="description">Mô tả</label>
+                <textarea id="description" th:field="*{description}" rows="4"></textarea>
+            </div>
+            <div class="form-group">
+                <label for="quantity">Số lượng</label>
+                <input type="number" id="quantity" th:field="*{quantity}" min="1" required/>
+            </div>
+            <div class="form-group">
+                <label for="price">Giá tiền ($)</label>
+                <input type="number" id="price" th:field="*{price}" min="1" required/>
+            </div>
+            <input type="hidden" th:field="*{available}" >
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-submit"
+                        th:text="${isEdit} ? '💾 Cập nhật' : '✔ Thêm sách'">
+                    ✔ Thêm sách
+                </button>
+                <a th:href="@{/admin/homeBookAdmin}" class="btn btn-cancel">❌ Hủy</a>
+            </div>
+        </form>
+    </div>
+</main>
+
+</body>
+</html>
