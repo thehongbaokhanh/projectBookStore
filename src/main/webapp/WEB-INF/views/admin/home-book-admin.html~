@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Trang Admin - Quản lý sách</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}"/>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background-color: #f5f7fa;
+        }
+
+        .logo {
+            font-weight: 900;
+            font-size: 1.8rem;
+            letter-spacing: 1px;
+            user-select: none;
+        }
+
+        nav.sidebar {
+            width: 220px;
+            background-color: #2f3e46;
+            height: 100vh;
+            position: fixed;
+            padding-top: 20px;
+            box-shadow: 2px 0 5px rgba(0, 0, 0, 0.1);
+        }
+
+        nav.sidebar h2 {
+            color: #fff;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        nav.sidebar a {
+            display: block;
+            padding: 12px 20px;
+            color: #cfd8dc;
+            text-decoration: none;
+            transition: background 0.3s;
+        }
+
+        nav.sidebar a:hover,
+        nav.sidebar a.active {
+            background-color: #354f52;
+            color: #fff;
+        }
+
+        main.content {
+            margin-left: 240px;
+            padding: 40px 20px;
+        }
+
+        main.content h1 {
+            margin-bottom: 20px;
+            font-size: 2rem;
+            color: #354f52;
+        }
+
+        .btn {
+            padding: 8px 15px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background-color 0.3s ease;
+            text-decoration: none;
+            font-size: 14px; /* Cỡ chữ */
+        }
+
+        .btn-add {
+            background-color: #2a9d8f;
+            color: white;
+            display: inline-block;
+            padding-top: 10px;
+            padding-bottom: 10px;
+        }
+
+        .btn-add:hover {
+            background-color: #21867a;
+        }
+
+        .btn-action {
+            display: inline-block;
+            min-width: 70px;
+            text-align: center;
+            padding: 8px 0;
+            font-size: 14px;
+            font-weight: 600;
+            border-radius: 6px;
+            border: 1px solid transparent;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        /* Sửa */
+        .btn-edit {
+            background-color: #ffc107;
+            color: #ffffff;
+            border-color: #ffc107;
+        }
+
+        .btn-edit:hover {
+            background-color: #e0a800;
+            border-color: #d39e00;
+            color: white;
+        }
+
+        /* Xóa */
+        .btn-delete {
+            background-color: #dc3545;
+            color: white;
+            border-color: #dc3545;
+        }
+
+        .btn-delete:hover {
+            background-color: #bd2130;
+            border-color: #b21f2d;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background-color: #fff;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.05);
+            border-radius: 6px;
+            overflow: hidden;
+        }
+
+        th, td {
+            padding: 12px 15px;
+            text-align: center;
+            border-bottom: 1px solid #ddd;
+        }
+
+        th {
+            background-color: #52796f;
+            color: white;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        .description {
+            text-align: left;
+        }
+
+        tr:hover {
+            background-color: #d9ead3;
+        }
+
+        .search-container {
+            display: flex;
+            justify-content: space-between; /* Căn chỉnh hai phần tử */
+            align-items: center; /* Căn giữa theo chiều dọc */
+            margin-bottom: 20px; /* Khoảng cách giữa thanh tìm kiếm và bảng */
+        }
+
+        .search-form {
+            display: flex;
+            gap: 10px;
+        }
+
+        .search-input {
+            padding: 8px 12px;
+            width: 250px;
+            height: 38px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-size: 15px;
+        }
+
+        .add-book-container {
+            display: flex;
+            justify-content: flex-end; /* Căn nút thêm sách về bên phải */
+        }
+
+        .search-form .btn-add {
+            height: 38px;
+            padding: 0 16px;
+            line-height: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+    </style>
+</head>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<body>
+
+<nav class="sidebar">
+    <h2 class="logo">Book Store</h2>
+    <a th:href="@{/admin/homeBookAdmin}" class="active">📘 Quản lý sách</a>
+    <a th:href="@{/admin/rent}">📖 Quản lý thuê sách</a>
+    <a th:href="@{/admin/homeUser Admin}">👤 Quản lý người dùng</a>
+    <a onclick="confirmLogout()">🚪 Đăng xuất</a>
+</nav>
+<main class="content">
+    <h1>📚 Quản lý sách</h1>
+
+    <!-- Container cho thanh tìm kiếm và nút thêm sách -->
+    <div class="search-container">
+        <!-- Ô tìm kiếm -->
+        <form th:action="@{/admin/searchBook}" method="post" class="search-form">
+            <input type="text" name="keyword" class="search-input" placeholder="🔍 Nhập tên sách cần tìm..."/>
+            <button type="submit" class="btn btn-add">Tìm kiếm</button>
+        </form>
+
+        <!-- Nút thêm sách mới -->
+        <div class="add-book-container">
+            <a th:href="@{/admin/addBook}" class="btn btn-add">+ Thêm sách mới</a>
+        </div>
+    </div>
+
+    <table>
+        <thead>
+        <tr>
+            <th>STT</th>
+            <th>Ảnh</th> <!-- Cột mới cho ảnh -->
+            <th>Tên sách</th>
+            <th>Tác giả</th>
+            <th>Năm xuất bản</th>
+            <th>Mô tả</th>
+            <th>Số lượng</th>
+            <th>Giá tiền</th>
+            <th colspan="2">Thao tác</th>
+        </tr>
+        </thead>
+        <tbody th:each="book, stat : ${books}">
+        <tr>
+            <td th:text="${stat.count}"></td>
+            <td>
+                <img th:src="@{'/image/' + ${book.image}}" alt="Image" width="100" height="150"/> <!-- Hiển thị ảnh -->
+            </td>
+            <td th:text="${book.title}"></td>
+            <td th:text="${book.author}"></td>
+            <td th:text="${book.published}"></td>
+            <td class="description" th:text="${book.description}"></td>
+            <td th:text="${book.quantity}"></td>
+            <td th:text="${book.price}"></td>
+            <td>
+                <a th:href="@{/admin/editBook/{id}(id=${book.id})}" class="btn btn-action btn-edit" title="Sửa sách">
+                    Sửa
+                </a>
+            </td>
+            <td>
+                <button th:onclick="'confirmDelete(' + ${book.id} + ')'" class="btn btn-action btn-delete"
+                        title="Xóa sách">
+                    Xóa
+                </button>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+</main>
+
+</body>
+<script>
+    function confirmDelete(bookId) {
+        Swal.fire({
+            title: 'Bạn có chắc muốn xóa?',
+            text: "Hành động này không thể hoàn tác!",
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#d33',
+            cancelButtonColor: '#3085d6',
+            confirmButtonText: 'Xóa',
+            cancelButtonText: 'Hủy'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                window.location.href = '/admin/deleteBook/' + bookId;
+            }
+        });
+    }
+
+    function confirmLogout() {
+        Swal.fire({
+            title: 'Bạn có chắc chắn muốn đăng xuất?',
+            text: "Bạn sẽ phải đăng nhập lại để tiếp tục.",
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#d33',
+            cancelButtonColor: '#3085d6',
+            confirmButtonText: 'Đăng xuất',
+            cancelButtonText: 'Hủy'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                window.location.href = '/authenticate/logout'; // Đường dẫn đến trang đăng xuất
+            }
+        });
+    }
+</script>
+
+</html>

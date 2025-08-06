@@ -4,10 +4,11 @@ import com.example.projectlibrary.model.*;
 import com.example.projectlibrary.service.SoldProduct.ISoldProductService;
 import com.example.projectlibrary.service.authenticate.IAuthenticateService;
 import com.example.projectlibrary.service.book.IBookService;
-import com.sun.org.apache.bcel.internal.generic.MONITORENTER;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.util.FileCopyUtils;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 
@@ -17,7 +18,12 @@ import javax.validation.Valid;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.servlet.ModelAndView;
 
+import java.io.IOException;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -34,6 +40,9 @@ public class AdminController {
     @Autowired
     private ISoldProductService soldProductService;
 
+    @Value("${img_path}")
+    private String upload;
+
     @GetMapping("/homeBookAdmin")
     public String homeAdmin(Model model) {
         model.addAttribute("books", bookService.findAll());
@@ -41,24 +50,79 @@ public class AdminController {
     }
 
     @GetMapping("/addBook")
-    public String showAddBookForm(Model model) {
-        model.addAttribute("book", new Book());
-        model.addAttribute("formTitle", "📕 Thêm sách mới");
-        model.addAttribute("isEdit", false);
-        return "crud/book/create-and-update-book";
+    public ModelAndView showAddBookForm() {
+        ModelAndView modelAndView = new ModelAndView("crud/book/create-and-update-book");
+        modelAndView.addObject("book", new BookForm());
+        modelAndView.addObject("formTitle", "📖 Tạo sách");
+        modelAndView.addObject("isEdit", false);
+        return modelAndView;
     }
 
     @GetMapping("/editBook/{id}")
-    public String showEditBookForm(@PathVariable Long id, Model model) {
+    public ModelAndView showEditBookForm(@PathVariable Long id) {
         Book book = bookService.findById(id);
-        model.addAttribute("book", book);
-        model.addAttribute("formTitle", "✏️ Cập nhật sách");
-        model.addAttribute("isEdit", true);
-        return "crud/book/create-and-update-book";
+        BookForm bookForm = new BookForm(book.getId(), book.getTitle(), book.getAuthor(), book.getPublished(), book.getQuantity(), book.getDescription(), book.getPrice(), book.isAvailable());
+        ModelAndView modelAndView = new ModelAndView("crud/book/create-and-update-book");
+        modelAndView.addObject("book", bookForm);
+        modelAndView.addObject("formTitle", "✏️ Cập nhật sách");
+        modelAndView.addObject("isEdit", true);
+        return modelAndView;
     }
 
     @PostMapping("/saveBook")
-    public String saveBook(@ModelAttribute("book") Book book) {
+    public String saveBook(@ModelAttribute("book") BookForm bookForm) {
+        MultipartFile multipartFile = bookForm.getImage();
+        String fileName = null;
+
+        // Nếu người dùng upload ảnh mới
+        if (multipartFile != null && !multipartFile.isEmpty()) {
+            fileName = multipartFile.getOriginalFilename();
+            Path uploadPath = Paths.get(upload, fileName);
+            try {
+                FileCopyUtils.copy(multipartFile.getBytes(), uploadPath.toFile());
+            } catch (IOException ex) {
+                ex.printStackTrace();
+            }
+        }
+
+        Book book;
+
+        // Nếu là cập nhật (bookForm có ID)
+        if (bookForm.getId() != null) {
+            book = bookService.findById(bookForm.getId());
+            if (book == null) {
+                // Không tìm thấy sách để cập nhật
+                return "redirect:/admin/homeBookAdmin";
+            }
+
+            // Cập nhật thông tin
+            book.setTitle(bookForm.getTitle());
+            book.setAuthor(bookForm.getAuthor());
+            book.setPublished(bookForm.getPublished());
+            book.setQuantity(bookForm.getQuantity());
+            book.setDescription(bookForm.getDescription());
+            book.setPrice(bookForm.getPrice());
+            book.setAvailable(bookForm.isAvailable());
+
+            // Nếu có ảnh mới thì cập nhật
+            if (fileName != null) {
+                book.setImage(fileName);
+            }
+        } else {
+            // Nếu là thêm mới
+            book = new Book(
+                    null,
+                    fileName != null ? fileName : "", // nếu không có ảnh, gán rỗng
+                    bookForm.getTitle(),
+                    bookForm.getAuthor(),
+                    bookForm.getPublished(),
+                    bookForm.getQuantity(),
+                    bookForm.getDescription(),
+                    bookForm.getPrice(),
+                    bookForm.isAvailable()
+            );
+        }
+
         bookService.save(book);
         return "redirect:/admin/homeBookAdmin";
     }
@@ -102,8 +166,7 @@ public class AdminController {
     }
 
     @PostMapping("/saveUser")
-    public String processRegister(@ModelAttribute("user") @Valid User user,
-                                  BindingResult bindingResult, Model model, HttpSession session) {
+    public String processRegister(@ModelAttribute("user") @Valid User user, BindingResult bindingResult, Model model, HttpSession session) {
         User userMain = (User) session.getAttribute("userMain");
         boolean isCreate = (user.getId() == null || user.getId() == 0);
 
@@ -173,12 +236,7 @@ public class AdminController {
         for (SoldProduct soldProduct : soldProducts) {
             Book book = soldProduct.getBook();
             User user = soldProduct.getUser();
-            soldProductInfoList.add(new SoldProductInfo(
-                    user.getUsername(),
-                    book.getTitle(),
-                    soldProduct.getQuantity(),
-                    book.getPrice()
-            ));
+            soldProductInfoList.add(new SoldProductInfo(user.getUsername(), book.getTitle(), soldProduct.getQuantity(), book.getPrice()));
         }
 
         model.addAttribute("soldInfos", soldProductInfoList);

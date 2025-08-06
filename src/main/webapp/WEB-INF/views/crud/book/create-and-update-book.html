@@ -148,11 +148,11 @@
 <main class="content">
     <div class="form-container">
         <h2 th:text="${formTitle}"></h2>
-        <form th:action="@{/admin/saveBook}" method="post" th:object="${book}" >
+        <form th:action="@{/admin/saveBook}" method="post" th:object="${book}" enctype="multipart/form-data">
             <input type="hidden" th:field="*{id}"/>
             <div class="form-group">
                 <label for="image">Hình ảnh</label>
-                <input type="text" id="image" th:field="*{image}"/>
+                <input type="file" id="image" th:field="*{image}"/>
             </div>
             <div class="form-group">
                 <label for="title">Tên sách</label>

@@ -240,7 +240,7 @@
 <main class="main-content" th:classappend="${#lists.isEmpty(cartList)} ? 'empty' : ''">
     <h2>Your Cart</h2>
     <div th:each="item : ${cartList}" class="cart-item">
-        <img th:src="${item.book.image}" alt="Book Cover"/>
+        <img th:src="@{'/image/' + ${item.book.image}}" alt="Book Cover"/>
         <div>
             <h5 th:text="${item.book.title}"></h5>
             <p th:text="'Price: ' + ${item.book.price} + ' USD'"></p>

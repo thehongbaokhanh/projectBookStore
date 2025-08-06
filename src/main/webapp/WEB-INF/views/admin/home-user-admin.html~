@@ -206,7 +206,7 @@
         </thead>
         <tbody th:each="user, stat : ${users}" th:if="${users}">
         <tr th:if="${userMain.id != user.id}">
-            <td th:text="${stat.index}"></td>
+            <td th:text="${isSearch} ? ${stat.index + 1} : ${stat.index}"></td>
             <td th:text="${user.username}"></td>
             <td th:text="${user.email}"></td>
             <td th:text="${user.role}"></td>

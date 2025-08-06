@@ -200,7 +200,6 @@
     <a th:href="@{/admin/homeBookAdmin}" class="active">📘 Quản lý sách</a>
     <a th:href="@{/admin/rent}">📖 Quản lý thuê sách</a>
     <a th:href="@{/admin/homeUserAdmin}">👤 Quản lý người dùng</a>
-<!--    <a th:href="@{/admin/homeBookAdmin}">⚙️ Cài đặt</a>-->
     <a onclick="confirmLogout()">🚪 Đăng xuất</a>
 </nav>
 <main class="content">
@@ -224,7 +223,7 @@
         <thead>
         <tr>
             <th>STT</th>
-            <!--            <th>Ảnh</th>-->
+            <th>Ảnh</th> <!-- Cột mới cho ảnh -->
             <th>Tên sách</th>
             <th>Tác giả</th>
             <th>Năm xuất bản</th>
@@ -237,9 +236,9 @@
         <tbody th:each="book, stat : ${books}">
         <tr>
             <td th:text="${stat.count}"></td>
-            <!--            <td>-->
-            <!--                <img th:src="${book.image}" alt="Image" width="100" height="150">-->
-            <!--            </td>-->
+            <td>
+                <img th:src="@{'/image/' + ${book.image}}" alt="Image" width="100" height="150"/> <!-- Hiển thị ảnh -->
+            </td>
             <td th:text="${book.title}"></td>
             <td th:text="${book.author}"></td>
             <td th:text="${book.published}"></td>

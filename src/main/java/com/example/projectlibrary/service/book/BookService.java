@@ -3,6 +3,7 @@ package com.example.projectlibrary.service.book;
 import com.example.projectlibrary.model.Book;
 import com.example.projectlibrary.repository.IBookRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -15,7 +16,7 @@ public class BookService implements IBookService {
 
     @Override
     public List<Book> findAll() {
-        return bookRepository.findAll();
+        return bookRepository.findAll(Sort.by(Sort.Direction.DESC, "id"));
     }
 
     @Override
