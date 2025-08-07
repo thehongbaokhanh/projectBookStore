@@ -9,7 +9,6 @@
     <!-- Bootstrap 5 JS (bao gồm Popper) -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <style>
         /* CSS toàn bộ trang */
         * {
@@ -26,6 +25,8 @@
             display: flex;
             flex-direction: column;
         }
+
+        /* header */
 
         .menu-bar {
             background-color: #2c3e50;
@@ -91,8 +92,17 @@
             font-weight: bold; /* Make the text bold */
         }
 
+        .user-avatar {
+            width: 24px; /* Kích thước icon */
+            height: 24px;
+            border-radius: 50%; /* Bo góc thành hình cầu */
+            object-fit: cover; /* Đảm bảo ảnh không bị méo */
+            border: 2px solid white; /* Đường viền trắng */
+            margin-right: 10px; /* Khoảng cách giữa ảnh và nút mũi tên */
+        }
+
         footer {
-            margin-top: 40px; /* Tăng khoảng cách giữa footer và nội dung chính */
+            margin-top: 40px;
             background-color: #2c3e50;
             color: #bdc3c7;
             text-align: center;
@@ -133,59 +143,60 @@
         }
 
         .user-icon {
-            width: 24px; /* Kích thước icon */
+            width: 24px;
             height: 24px;
-            color: white; /* Màu sắc icon */
+            color: white;
         }
 
         /* Định dạng ảnh bìa sách */
         .book-image {
-            width: 100%; /* Đặt chiều rộng bằng 100% của thẻ cha */
-            height: 500px; /* Đặt chiều cao cố định */
-            object-fit: cover; /* Đảm bảo ảnh không bị méo */
-            border-radius: 8px; /* Bo góc cho ảnh */
-            margin-bottom: 15px; /* Khoảng cách giữa ảnh và tiêu đề sách */
+            width: 100%;
+            height: 500px;
+            object-fit: cover;
+            border-radius: 8px;
+            margin-bottom: 15px;
         }
 
         .main-content {
-            flex: 1; /* Chiếm không gian còn lại */
+            flex: 1;
             padding: 20px;
-            max-width: 1200px; /* Tăng chiều rộng */
-            margin: 40px auto; /* Tăng khoảng cách giữa header và footer */
-            background-color: white; /* Màu nền cho nội dung chính */
-            border-radius: 8px; /* Bo góc cho nội dung chính */
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1); /* Đổ bóng cho nội dung chính */
-            transition: height 0.3s; /* Hiệu ứng khi thay đổi chiều cao */
+            max-width: 1200px;
+            margin: 40px auto;
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            transition: height 0.3s;
         }
 
         .cart-item {
             display: flex;
-            align-items: center;
+            align-items: flex-start; /* Căn chỉnh các phần tử ở đầu */
             justify-content: space-between;
             padding: 10px;
             border: 1px solid #eaeaea;
-            border-radius: 8px; /* Bo góc cho sản phẩm */
-            margin-bottom: 15px; /* Khoảng cách giữa các sản phẩm */
-            background-color: #f9f9f9; /* Màu nền cho sản phẩm */
-            transition: box-shadow 0.3s; /* Hiệu ứng khi hover */
+            border-radius: 8px;
+            margin-bottom: 15px;
+            background-color: #f9f9f9;
+            transition: box-shadow 0.3s;
+            height: 150px; /* Đặt chiều cao cố định cho các sản phẩm */
         }
 
         .cart-item:hover {
-            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1); /* Hiệu ứng đổ bóng khi hover */
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
         }
 
         .cart-item img {
-            width: 70px; /* Kích thước ảnh sản phẩm lớn hơn */
-            height: auto; /* Tự động điều chỉnh chiều cao */
-            margin-right: 15px; /* Khoảng cách giữa ảnh và tên sản phẩm */
+            width: 70px;
+            height: auto;
+            margin-right: 15px;
         }
 
         .quantity-input {
-            width: 60px; /* Đặt chiều rộng cho input số lượng */
+            width: 60px;
         }
 
         .total-price {
-            font-weight: bold; /* Làm đậm tổng giá tiền */
+            font-weight: bold;
         }
 
         .action-buttons {
@@ -203,7 +214,21 @@
 
         /* Lớp cho thẻ main khi giỏ hàng rỗng */
         .main-content.empty {
-            height: 200px; /* Chiều cao cố định khi giỏ hàng rỗng */
+            height: 200px;
+        }
+
+        /* Định dạng tiêu đề sách */
+        .book-title {
+            max-height: 40px; /* Chiều cao tối đa */
+            overflow: hidden; /* Ẩn bớt chữ */
+            text-overflow: ellipsis; /* Thêm dấu "..." */
+            white-space: nowrap; /* Không cho xuống dòng */
+            font-size: 1rem; /* Kích thước chữ */
+        }
+
+        /* Tăng khoảng cách giữa số lượng và các nút */
+        .quantity-container {
+            margin-right: 20px; /* Khoảng cách giữa số lượng và các nút */
         }
 
     </style>
@@ -226,12 +251,34 @@
         <div class="dropdown show">
             <a class="btn btn-secondary dropdown-toggle" href="#" role="button" id="dropdownMenuLink"
                data-bs-toggle="dropdown" aria-expanded="false">
-                <i class="fas fa-user user-icon" style="padding-top: 5px"></i>
+
+                <!-- TH:IF đã đăng nhập và có ảnh -->
+                <img th:if="${userMain != null and userMain.image != null}"
+                     th:src="@{'/image/avatar/' + ${userMain.image}}"
+                     alt="User  Avatar"
+                     class="user-avatar " />
+
+                <!-- TH:IF đã đăng nhập nhưng chưa có ảnh -->
+                <img th:if="${userMain != null and userMain.image == null}"
+                     th:src="@{'/image/avatar/default-avatar.png'}"
+                     alt="Default Avatar"
+                     class="user-avatar " />
+
+                <!-- TH:IF chưa đăng nhập -->
+                <i th:if="${userMain == null}" class="fas fa-user user-icon" style="padding-top: 5px"></i>
             </a>
-            <div class="dropdown-menu" aria-labelledby="dropdownMenuLink">
+
+            <!-- Nếu đã đăng nhập -->
+            <div th:if="${userMain != null}" class="dropdown-menu" aria-labelledby="dropdownMenuLink">
                 <a class="dropdown-item" href="/homeWorkSpace/profile">Profile</a>
                 <a class="dropdown-item" href="/homeWorkSpace/settings">Settings</a>
                 <a class="dropdown-item" href="/authenticate/logout" id="logoutBtn">Log out</a>
+            </div>
+
+            <!-- Nếu chưa đăng nhập -->
+            <div th:if="${userMain == null}" class="dropdown-menu" aria-labelledby="dropdownMenuLink">
+                <a class="dropdown-item" href="/authenticate">Login</a>
+                <a class="dropdown-item" href="/authenticate/register">Register</a>
             </div>
         </div>
     </div>
@@ -240,20 +287,20 @@
 <main class="main-content" th:classappend="${#lists.isEmpty(cartList)} ? 'empty' : ''">
     <h2>Your Cart</h2>
     <div th:each="item : ${cartList}" class="cart-item">
-        <img th:src="@{'/image/' + ${item.book.image}}" alt="Book Cover"/>
+        <img th:src="@{'/image/book/' + ${item.book.image}}" alt="Book Cover"/>
         <div>
-            <h5 th:text="${item.book.title}"></h5>
+            <h5 class="book-title" th:text="${#strings.length(item.book.title) > 20} ? ${item.book.title.substring(0, 20)} + '…' : ${item.book.title}"></h5>
             <p th:text="'Price: ' + ${item.book.price} + ' USD'"></p>
-            <p>
+            <div class="quantity-container">
                 <label for="quantity-${item.id}">Quantity:</label>
                 <input type="number" id="quantity-${item.id}" class="quantity-input" th:value="${item.quantity}" min="1"
                        th:onchange="|updateTotalPrice(${item.id}, ${item.book.price})|" readonly/>
-            </p>
+            </div>
             <p class="total-price" th:text="'Total: ' + ${item.quantity * item.book.price} + ' USD'"></p>
         </div>
-        <div>
+        <div class="action-buttons">
             <button class="btn btn-danger btn-sm"
-                    th:onclick="|window.location.href = '@{/homeWorkSpace/cart/remove/{id}(id=${item.id})}'|">Cancel
+                    onclick="handleCancelClick([[${item.id}]])">Cancel
             </button>
             <button
                     class="btn btn-primary btn-sm"
@@ -266,7 +313,6 @@
                     onclick="handleCheckoutClick(this)">
                 Checkout
             </button>
-
         </div>
     </div>
     <div th:if="${#lists.isEmpty(cartList)}" class="empty-cart-message">
@@ -288,7 +334,7 @@
 </footer>
 <script>
     document.getElementById("logoutBtn").addEventListener("click", function (e) {
-        e.preventDefault(); // Chặn chuyển trang ngay lập tức
+        e.preventDefault();
         const logoutUrl = this.getAttribute("href");
 
         Swal.fire({
@@ -302,7 +348,6 @@
             cancelButtonText: "Cancel"
         }).then((result) => {
             if (result.isConfirmed) {
-                // Chuyển hướng khi người dùng xác nhận
                 window.location.href = logoutUrl;
             }
         });
@@ -337,6 +382,25 @@
             }
         });
     }
+
+    // SweetAlert cho CANCEL item
+    function handleCancelClick(id) {
+        Swal.fire({
+            title: 'Are you sure?',
+            text: "This item will be removed from your cart.",
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonText: 'Yes, remove it!',
+            cancelButtonText: 'No, keep it',
+            confirmButtonColor: '#d33',
+            cancelButtonColor: '#3085d6'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                window.location.href = `/homeWorkSpace/cart/remove/${id}`;
+            }
+        });
+    }
+
 </script>
 </body>
 </html>

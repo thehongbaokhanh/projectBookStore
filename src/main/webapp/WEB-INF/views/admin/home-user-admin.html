@@ -201,7 +201,6 @@
             <th>Tên đăng nhập</th>
             <th>Email</th>
             <th>Quyền</th>
-            <th>Thao tác</th>
         </tr>
         </thead>
         <tbody th:each="user, stat : ${users}" th:if="${users}">
@@ -210,12 +209,6 @@
             <td th:text="${user.username}"></td>
             <td th:text="${user.email}"></td>
             <td th:text="${user.role}"></td>
-            <td>
-                <a th:href="@{/admin/editUser/{id}(id=${user.id})}" class="btn btn-action btn-edit"
-                   title="Sửa người dùng">
-                    Sửa
-                </a>
-            </td>
         </tr>
         </tbody>
     </table>

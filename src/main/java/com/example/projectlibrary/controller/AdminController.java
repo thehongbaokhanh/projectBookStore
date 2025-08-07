@@ -6,6 +6,8 @@ import com.example.projectlibrary.service.authenticate.IAuthenticateService;
 import com.example.projectlibrary.service.book.IBookService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.util.FileCopyUtils;
@@ -20,12 +22,12 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.ModelAndView;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.io.IOException;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.util.ArrayList;
-import java.util.List;
+import java.util.*;
 
 @Controller
 @RequestMapping("/admin")
@@ -41,10 +43,14 @@ public class AdminController {
     private ISoldProductService soldProductService;
 
     @Value("${img_path}")
-    private String upload;
+    private String bookUpload;
+
+    @Value("${img_user_avatar_path}")
+    private String avatarUpload;
 
     @GetMapping("/homeBookAdmin")
     public String homeAdmin(Model model) {
+        bookService.updateAvailableByQuantity(bookService.findAll());
         model.addAttribute("books", bookService.findAll());
         return "admin/home-book-admin";
     }
@@ -61,8 +67,9 @@ public class AdminController {
     @GetMapping("/editBook/{id}")
     public ModelAndView showEditBookForm(@PathVariable Long id) {
         Book book = bookService.findById(id);
-        BookForm bookForm = new BookForm(book.getId(), book.getTitle(), book.getAuthor(), book.getPublished(), book.getQuantity(), book.getDescription(), book.getPrice(), book.isAvailable());
+        BookForm bookForm = new BookForm(book.getId(), book.getTitle(), book.getAuthor(), book.getPublished(), book.getQuantity(), book.getDescription(), book.getPrice(), book.isAvailable(), book.getCategory());
         ModelAndView modelAndView = new ModelAndView("crud/book/create-and-update-book");
+        modelAndView.addObject("image", book.getImage());
         modelAndView.addObject("book", bookForm);
         modelAndView.addObject("formTitle", "✏️ Cập nhật sách");
         modelAndView.addObject("isEdit", true);
@@ -77,7 +84,7 @@ public class AdminController {
         // Nếu người dùng upload ảnh mới
         if (multipartFile != null && !multipartFile.isEmpty()) {
             fileName = multipartFile.getOriginalFilename();
-            Path uploadPath = Paths.get(upload, fileName);
+            Path uploadPath = Paths.get(bookUpload, fileName);
             try {
                 FileCopyUtils.copy(multipartFile.getBytes(), uploadPath.toFile());
             } catch (IOException ex) {
@@ -103,6 +110,7 @@ public class AdminController {
             book.setDescription(bookForm.getDescription());
             book.setPrice(bookForm.getPrice());
             book.setAvailable(bookForm.isAvailable());
+            book.setCategory(bookForm.getCategory());
 
             // Nếu có ảnh mới thì cập nhật
             if (fileName != null) {
@@ -119,7 +127,8 @@ public class AdminController {
                     bookForm.getQuantity(),
                     bookForm.getDescription(),
                     bookForm.getPrice(),
-                    bookForm.isAvailable()
+                    bookForm.isAvailable(),
+                    bookForm.getCategory()
             );
         }
 
@@ -150,30 +159,18 @@ public class AdminController {
     }
 
     @GetMapping("/addUser")
-    public String create(Model model) {
-        model.addAttribute("user", new User());
-        model.addAttribute("formTitle", "👤 Tạo tài khoản");
-        model.addAttribute("isEdit", false);
-        return "crud/admin/create-and-update-user";
+    public ModelAndView create() {
+        ModelAndView modelAndView = new ModelAndView("crud/admin/create-user");
+        modelAndView.addObject("user", new UserForm());
+        modelAndView.addObject("formTitle", "👤 Tạo tài khoản");
+        return modelAndView;
     }
 
-    @GetMapping("/editUser/{id}")
-    public String editUser(@PathVariable Long id, Model model) {
-        model.addAttribute("user", authenticateService.findById(id));
-        model.addAttribute("formTitle", "✏️ Cập nhật tài khoản");
-        model.addAttribute("isEdit", true);
-        return "crud/admin/create-and-update-user";
-    }
 
-    @PostMapping("/saveUser")
-    public String processRegister(@ModelAttribute("user") @Valid User user, BindingResult bindingResult, Model model, HttpSession session) {
+    @PostMapping("/createUser")
+    public String processRegister(@ModelAttribute("user") @Valid UserForm user, BindingResult bindingResult, Model model, HttpSession session) {
         User userMain = (User) session.getAttribute("userMain");
         boolean isCreate = (user.getId() == null || user.getId() == 0);
-
-        // Kiểm tra confirm password
-        if (!user.getPassword().equals(user.getConfirmPassword())) {
-            bindingResult.rejectValue("confirmPassword", "error.authenticate", "Mật khẩu xác nhận không khớp");
-        }
 
         // Chỉ kiểm tra trùng username khi thêm mới
         if (isCreate && authenticateService.existsByUsername(user.getUsername())) {
@@ -188,13 +185,79 @@ public class AdminController {
         if (bindingResult.hasErrors()) {
             model.addAttribute("formTitle", isCreate ? "Thêm người dùng mới" : "Cập nhật người dùng");
             model.addAttribute("isEdit", !isCreate);
-            return "crud/admin/create-and-update-user";
+            return "crud/admin/create-user";
         }
 
-        authenticateService.save(user);
+        MultipartFile multipartFile = user.getImage();
+        String fileName = null;
+
+        if (multipartFile != null && !multipartFile.isEmpty()) {
+            fileName = multipartFile.getOriginalFilename();
+            Path uploadPath = Paths.get(avatarUpload, fileName);
+            try {
+                FileCopyUtils.copy(multipartFile.getBytes(), uploadPath.toFile());
+            } catch (IOException ex) {
+                ex.printStackTrace();
+            }
+        }
+
+        User userToSave = new User(
+                user.getId(),
+                fileName != null ? fileName : "",
+                user.getUsername(),
+                user.getPassword(),
+                user.getRole(),
+                user.getEmail()
+        );
+        authenticateService.save(userToSave);
         long id = session.getAttribute("userMain") != null ? ((User) session.getAttribute("userMain")).getId() : 0;
         session.setAttribute("userMain", authenticateService.findById(id));
         return "redirect:/admin/homeUserAdmin";
+    }
+
+    @GetMapping("/informationUser")
+    public ModelAndView informationUser(HttpSession session) {
+        User user = (User) session.getAttribute("userMain");
+        UserForm userForm = new UserForm(user.getId(), user.getUsername(), user.getPassword(), user.getEmail(), user.getRole(), user.getAddress(), user.getPhoneNumber());
+        ModelAndView modelAndView = new ModelAndView("user/home-setting-user");
+        modelAndView.addObject("avatarPath",
+                user != null && user.getImage() != null
+                        ? "/image/avatar/" + user.getImage()
+                        : "/image/avatar/default-avatar.png");
+        modelAndView.addObject("userMain", userForm);
+        modelAndView.addObject("user", user);
+        return modelAndView;
+    }
+
+    @PostMapping("/upload-avatar")
+    public String uploadAvatar(@RequestParam("file") MultipartFile file, HttpSession session, RedirectAttributes redirectAttributes) {
+        User user = (User) session.getAttribute("userMain");
+        String fileName = null;
+        if (file != null && !file.isEmpty()) {
+            fileName = file.getOriginalFilename();
+            Path uploadPath = Paths.get(avatarUpload, fileName);
+            try {
+                FileCopyUtils.copy(file.getBytes(), uploadPath.toFile());
+            } catch (IOException ex) {
+                ex.printStackTrace();
+            }
+        }
+        user.setImage(fileName);
+        authenticateService.save(user);
+        session.setAttribute("userMain", user);
+        return "redirect:/admin/informationUser";
+    }
+
+    @PostMapping("/updateUser")
+    public String updateUser(@ModelAttribute("user") @Valid User user, HttpSession session) {
+        User userMain = (User) session.getAttribute("userMain");
+        userMain.setUsername(user.getUsername());
+        userMain.setEmail(user.getEmail());
+        userMain.setAddress(user.getAddress());
+        userMain.setPhoneNumber(user.getPhoneNumber());
+        authenticateService.save(userMain);
+        session.setAttribute("userMain", userMain);
+        return "redirect:/admin/informationUser";
     }
 
     @PostMapping("/searchUser")
@@ -220,7 +283,6 @@ public class AdminController {
         return "admin/home-user-admin";
     }
 
-
     @GetMapping("/settings")
     public String settings(Model model, HttpSession session) {
         User user = (User) session.getAttribute("userMain");
@@ -240,6 +302,6 @@ public class AdminController {
         }
 
         model.addAttribute("soldInfos", soldProductInfoList);
-        return "admin/home-soldProduct-admin";
+        return "admin/home-sold-product-admin";
     }
 }

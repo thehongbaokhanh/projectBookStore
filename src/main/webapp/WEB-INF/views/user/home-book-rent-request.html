@@ -347,7 +347,7 @@
         <div class="book-container" id="bookContainer">
             <div class="book">
                 <h2 th:text="${book.title}"></h2>
-                <img th:src="@{'/image/' + ${book.image}}" alt="Book Cover" class="book-image"/>
+                <img th:src="@{'/image/book/' + ${book.image}}" alt="Book Cover" class="book-image"/>
                 <p class="author" th:text="'By ' + ${book.author}"></p>
                 <p class="published" th:text="'Published: ' + ${book.published}"></p>
                 <p class="description" th:text="${book.description}"></p>

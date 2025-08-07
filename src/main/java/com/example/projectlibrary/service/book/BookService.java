@@ -16,7 +16,8 @@ public class BookService implements IBookService {
 
     @Override
     public List<Book> findAll() {
-        return bookRepository.findAll(Sort.by(Sort.Direction.DESC, "id"));
+        Sort sort = Sort.by(Sort.Direction.DESC, "id").and(Sort.by("category"));
+        return bookRepository.findAll(sort);
     }
 
     @Override
@@ -55,5 +56,10 @@ public class BookService implements IBookService {
             book.setQuantity(newQuantity);
             bookRepository.save(book);
         }
+    }
+
+    @Override
+    public List<Book> findAllSortByAvailable() {
+        return bookRepository.findAll( Sort.by(Sort.Order.desc("available"), Sort.Order.desc("id")));
     }
 }

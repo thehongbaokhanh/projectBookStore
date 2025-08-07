@@ -1,137 +1,415 @@
 <!DOCTYPE html>
-<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8"/>
-    <meta name="viewport" content="width=device-width, initial-scale=1"/>
-    <title>Trang Admin - Cài đặt</title>
-    <link rel="stylesheet" th:href="@{/css/style.css}"/>
+    <title>Book Store</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css"/>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap 5 JS (bao gồm Popper) -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
     <style>
+        /* CSS toàn bộ trang */
         * {
-            margin: 0;
-            padding: 0;
             box-sizing: border-box;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
         }
 
         body {
-            background-color: #eef1f5;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(135deg, #83a4d4, #b6fbff);
             color: #333;
-        }
-
-        nav.sidebar {
-            width: 240px;
-            background-color: #2f3e46;
-            height: 100vh;
-            position: fixed;
-            padding: 20px 0;
-            box-shadow: 2px 0 8px rgba(0, 0, 0, 0.15);
-        }
-
-        nav.sidebar h2 {
-            color: #fff;
-            text-align: center;
-            margin-bottom: 30px;
-            font-size: 24px;
-        }
-
-        nav.sidebar a {
-            display: block;
-            padding: 14px 25px;
-            color: #cfd8dc;
-            text-decoration: none;
-            transition: background 0.25s ease, color 0.25s ease;
-            font-size: 16px;
-        }
-
-        nav.sidebar a:hover,
-        nav.sidebar a.active {
-            background-color: #3d5a5f;
-            color: #fff;
-        }
-
-        main.content {
-            margin-left: 260px;
-            padding: 40px 30px;
             min-height: 100vh;
-        }
-
-        main.content h1 {
-            font-size: 28px;
-            color: #354f52;
-            margin-bottom: 25px;
-        }
-
-        .info-box {
-            background-color: #ffffff;
-            padding: 25px 30px;
-            border-radius: 10px;
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
-            max-width: 700px;
-        }
-
-        .info-item {
-            margin-bottom: 18px;
             display: flex;
+            flex-direction: column;
+        }
+        /* header */
+        .menu-bar {
+            background-color: #2c3e50;
+            display: flex;
+            justify-content: space-between;
             align-items: center;
+            padding: 10px 40px;
+            color: white;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
         }
 
-        .info-item label {
-            font-weight: 600;
-            color: #555;
-            width: 180px;
-            font-size: 16px;
+        .menu-bar .logo a {
+            font-weight: 900;
+            font-size: 1.8rem;
+            letter-spacing: 1px;
+            user-select: none;
+            color: white; /* ✅ Đảm bảo màu trắng */
+            text-decoration: none; /* ✅ Bỏ gạch chân */
+            transition: color 0.3s ease;
         }
 
-        .info-item span {
-            font-size: 16px;
-            color: #222;
-        }
-
-        .btn-edit {
-            margin-top: 25px;
-            display: inline-block;
-            padding: 10px 18px;
-            background-color: #52796f;
-            color: #fff;
+        .menu-bar nav a {
+            color: #bdc3c7;
+            margin-left: 25px;
             text-decoration: none;
-            border-radius: 6px;
-            transition: background 0.3s ease;
+            font-weight: 600;
+            font-size: 1.1rem;
+            transition: color 0.3s;
         }
 
-        .btn-edit:hover {
-            background-color: #354f52;
+        .menu-bar nav a:hover,
+        .menu-bar nav a.active {
+            color: #4a90e2;
+        }
+
+        .cart-button {
+            background: none;
+            border: none;
+            cursor: pointer;
+            position: relative; /* To position the quantity indicator */
+            color: #bdc3c7;
+            font-size: 1.5rem;
+            margin-left: 25px;
+        }
+
+        .cart-quantity {
+            position: absolute;
+            top: -5px; /* Adjust as needed */
+            right: -10px; /* Adjust as needed */
+            background-color: red;
+            color: white;
+            border-radius: 50%; /* Make it circular */
+            padding: 3px; /* Adjust padding for a smaller circular shape */
+            font-size: 0.7rem; /* Smaller font size */
+            width: 18px; /* Fixed width for circular shape */
+            height: 18px; /* Fixed height for circular shape */
+            display: flex; /* Center the text */
+            align-items: center; /* Center vertically */
+            justify-content: center; /* Center horizontally */
+            font-weight: bold; /* Make the text bold */
+        }
+
+        .user-avatar {
+            width: 24px; /* Kích thước icon */
+            height: 24px;
+            border-radius: 50%; /* Bo góc thành hình cầu */
+            object-fit: cover; /* Đảm bảo ảnh không bị méo */
+            border: 2px solid white; /* Đường viền trắng */
+            margin-right: 10px; /* Khoảng cách giữa ảnh và nút mũi tên */
+        }
+        #userDropdownMenu a {
+            display: block;
+            padding: 10px 15px;
+            color: #333;
+            text-decoration: none;
+            text-align: center; /* Căn giữa văn bản */
+            transition: background-color 0.3s;
+        }
+
+        #userDropdownMenu a:hover {
+            background-color: #f0f0f0;
+        }
+
+        .dropdown-open #userDropdownMenu {
+            display: block; /* Hiển thị menu khi mở */
+        }
+
+        #userDropdownBtn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 10px;
+            border-radius: 50%; /* Để tạo hình tròn cho nút */
+            transition: background-color 0.3s;
+            display: flex;
+            align-items: center; /* Căn giữa icon */
+            justify-content: center; /* Căn giữa icon */
+        }
+
+        #userDropdownBtn:hover {
+            background-color: rgba(255, 255, 255, 0.2); /* Hiệu ứng hover */
+        }
+
+        .user-icon {
+            width: 24px; /* Kích thước icon */
+            height: 24px;
+            color: white; /* Màu sắc icon */
+        }
+
+        /* Nút Logout */
+        #userDropdownMenu form button {
+            background-color: #e74c3c; /* Màu nền đỏ */
+            color: white; /* Màu chữ trắng */
+            border: none;
+            padding: 10px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            width: 100%; /* Chiếm toàn bộ chiều rộng */
+            transition: background-color 0.3s;
+            text-align: center; /* Căn giữa văn bản */
+        }
+
+        #userDropdownMenu form button:hover {
+            background-color: #c0392b; /* Màu nền khi hover */
+        }
+
+        .main-content {
+            flex-grow: 1;
+            padding: 20px 40px 40px;
+            max-width: 1200px;
+            margin: 20px auto 60px auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 6px 18px rgb(0 0 0 / 0.1);
+            display: flex;
+            gap: 20px; /* Thêm khoảng cách giữa các phần */
+        }
+
+        .user-image {
+            flex: 0 0 180px; /* Giữ kích thước của phần ảnh người dùng */
+            display: flex;
+            flex-direction: column;
+            align-items: center; /* Căn giữa các phần tử theo chiều ngang */
+            justify-content: center; /* Căn giữa các phần tử theo chiều dọc */
+            text-align: center; /* Căn giữa văn bản */
+        }
+
+        .user-image img {
+            width: 150px; /* Đặt chiều rộng cố định cho ảnh */
+            height: 150px; /* Đặt chiều cao cố định cho ảnh */
+            object-fit: cover; /* Đảm bảo ảnh không bị méo */
+            border-radius: 50%; /* Bo góc thành hình tròn */
+            margin-bottom: 10px; /* Khoảng cách giữa ảnh và nút chọn file */
+        }
+
+        .user-details {
+            flex: 1; /* Phần thông tin người dùng chiếm phần còn lại */
+            padding: 20px;
+            border-radius: 12px;
+            background: #f9f9f9;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .edit-button, .update-button, .cancel-button {
+            margin-top: 20px;
+            background-color: #4a90e2;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+            font-size: 16px; /* Đảm bảo cỡ chữ đồng bộ */
+        }
+
+        .edit-button:hover, .update-button:hover {
+            background-color: #357ab8;
+        }
+
+        .cancel-button {
+            background-color: #dc3545; /* Màu đỏ cho nút Cancel */
+            text-decoration: none;
+        }
+
+        .cancel-button:hover {
+            background-color: #c82333; /* Màu đỏ đậm hơn khi hover */
+            text-decoration: none;
+        }
+
+        .save-button {
+            margin-top: 10px; /* Khoảng cách giữa nút chọn file và nút lưu */
+            background-color: #28a745; /* Màu xanh lá cây */
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+            width: 100%; /* Chiếm toàn bộ chiều rộng */
+        }
+
+        .save-button:hover {
+            background-color: #218838; /* Màu xanh đậm hơn khi hover */
+        }
+
+        footer {
+            background-color: #2c3e50;
+            color: #bdc3c7;
+            text-align: center;
+            padding: 20px 10px;
+            font-size: 0.9rem;
+            margin-top: auto;
+            box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        footer a {
+            color: #4a90e2;
+            text-decoration: none;
+            margin: 0 8px;
+            font-weight: 600;
+        }
+
+        footer a:hover {
+            text-decoration: underline;
+        }
+
+        .footer-social {
+            margin-top: 8px;
+        }
+
+        .footer-social a {
+            margin: 0 10px;
+            color: #bdc3c7;
+            font-size: 1.4rem;
+            transition: color 0.3s ease;
+        }
+
+        .footer-social a:hover {
+            color: #4a90e2;
+        }
+
+        .footer-content {
+            max-width: 960px;
+            margin: 0 auto;
         }
     </style>
 </head>
 <body>
+<header class="menu-bar">
+    <div class="logo">
+        <a th:href="@{/homeWorkSpace}">BookStore</a>
+    </div>
+    <nav>
+        <a th:href="@{/homeWorkSpace}" class="active">Home</a>
+        <a th:href="@{/homeWorkSpace}">Categories</a>
+        <a th:href="@{/homeWorkSpace}">Best Sellers</a>
+    </nav>
+    <div class="relative" id="dropdownWrapper">
+        <div class="dropdown show">
+            <a class="btn btn-secondary dropdown-toggle" href="#" role="button" id="dropdownMenuLink"
+               data-bs-toggle="dropdown" aria-expanded="false">
 
-<nav class="sidebar">
-    <h2>👤 Người dùng</h2>
-    <a th:href="@{/user}">📘 Xem sách</a>
-    <a th:href="@{/user/cart}">📖 Sách đã thuê</a>
-    <a th:href="@{/user/settings}" class="active">⚙️ Cài đặt</a>
-    <a th:href="@{/authenticate/logout}">🚪 Đăng xuất</a>
-</nav>
+                <!-- TH:IF đã đăng nhập và có ảnh -->
+                <img th:if="${user.image != null and user.image != null}"
+                     th:src="@{'/image/avatar/' + ${user.image}}"
+                     alt="User  Avatar"
+                     class="user-avatar "/>
 
-<main class="content">
-    <h1>⚙️ Thông tin người dùng</h1>
+                <!-- TH:IF đã đăng nhập nhưng chưa có ảnh -->
+                <img th:if="${user.image != null and user.image == null}"
+                     th:src="@{'/image/avatar/default-avatar.png'}"
+                     alt="Default Avatar"
+                     class="user-avatar "/>
 
-    <div class="info-box">
-        <div class="info-item">
-            <label>👤 Tên đăng nhập:</label>
-            <span th:text="${userMain.username}">admin</span>
+                <!-- TH:IF chưa đăng nhập -->
+                <i th:if="${userMain == null}" class="fas fa-user user-icon" style="padding-top: 5px"></i>
+            </a>
+
+            <!-- Nếu đã đăng nhập -->
+            <div th:if="${userMain != null}" class="dropdown-menu" aria-labelledby="dropdownMenuLink">
+                <a class="dropdown-item" href="/admin/informationUser ">Profile</a>
+                <a class="dropdown-item" href="/homeWorkSpace/settings">Settings</a>
+                <a class="dropdown-item" href="/authenticate/logout" id="logoutBtn">Log out</a>
+            </div>
+
+            <!-- Nếu chưa đăng nhập -->
+            <div th:if="${userMain == null}" class="dropdown-menu" aria-labelledby="dropdownMenuLink">
+                <a class="dropdown-item" href="/authenticate">Login</a>
+                <a class="dropdown-item" href="/authenticate/register">Register</a>
+            </div>
         </div>
-        <div class="info-item">
-            <label>📧 Email:</label>
-            <span th:text="${userMain.email}">admin@example.com</span>
-        </div>
-        <div class="info-item">
-            <label>🏷️ Vai trò:</label>
-            <span th:text="${userMain.role}">Admin</span>
-        </div>
+    </div>
+</header>
 
-        <a th:href="@{/user/editUser/{id}(id=${userMain.id})}" class="btn-edit">✏️ Chỉnh sửa thông tin</a>
+<main class="main-content">
+    <div class="user-image">
+        <form id="avatarForm" action="/admin/upload-avatar" method="post" enctype="multipart/form-data">
+            <h2 th:text="${userMain.username}" id="userUsername"></h2>
+            <img th:src="@{${avatarPath}}"
+                 alt="User  Avatar"
+                 id="userAvatar"/>
+            <input type="file" accept="image/*" id="fileInput" name="file" onchange="previewImage(event)"/>
+            <button type="submit" class="save-button" id="saveButton">Save the change</button>
+        </form>
+    </div>
+    <div class="user-details">
+        <h3>User Information</h3>
+        <form id="userInfoForm" action="/admin/updateUser " th:object="${user}" method="post">
+            <div class="mb-3">
+                <label for="nameInput" class="form-label">Username:</label>
+                <input type="text" class="form-control" id="nameInput" th:field="*{username}" required>
+            </div>
+            <div class="mb-3">
+                <label for="emailInput" class="form-label">Email:</label>
+                <input type="email" class="form-control" id="emailInput" th:field="*{email}" required>
+            </div>
+            <div class="mb-3">
+                <label for="addressInput" class="form-label">Address:</label>
+                <input type="text" class="form-control" id="addressInput" th:field="*{address}">
+            </div>
+            <div class="mb-3">
+                <label for="phoneInput" class="form-label">Phone Number:</label>
+                <input type="text" class="form-control" id="phoneInput" th:field="*{phoneNumber}">
+            </div>
+            <div class="d-flex justify-content-end">
+                <button type="submit" class="update-button">Update</button>
+                <a href="/admin/profile" class="cancel-button" style="margin-left: 10px;">Cancel</a>
+            </div>
+        </form>
     </div>
 </main>
+
+<footer>
+    <div class="footer-content">
+        &copy; 2024 BookStore. All rights reserved.
+        <br/>
+        <a href="#">Privacy Policy</a> | <a href="#">Terms of Service</a> | <a href="#">Contact Us</a>
+        <div class="footer-social">
+            <a href="#" aria-label="Facebook" target="_blank"><i class="fab fa-facebook"></i></a>
+            <a href="#" aria-label="Twitter" target="_blank"><i class="fab fa-twitter"></i></a>
+            <a href="#" aria-label="Instagram" target="_blank"><i class="fab fa-instagram"></i></a>
+        </div>
+    </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<script>
+    document.getElementById("logoutBtn").addEventListener("click", function (e) {
+        e.preventDefault(); // Chặn chuyển trang ngay lập tức
+        const logoutUrl = this.getAttribute("href");
+
+        Swal.fire({
+            title: "Are you sure you want to log out?",
+            text: "You will be logged out of your account.",
+            icon: "warning",
+            showCancelButton: true,
+            confirmButtonColor: "#3085d6",
+            cancelButtonColor: "#d33",
+            confirmButtonText: "Log out",
+            cancelButtonText: "Cancel"
+        }).then((result) => {
+            if (result.isConfirmed) {
+                // Chuyển hướng khi người dùng xác nhận
+                window.location.href = logoutUrl;
+            }
+        });
+    });
+
+    function previewImage(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = function (e) {
+            const img = document.getElementById('userAvatar');
+            if (img) {
+                img.src = e.target.result; // Cập nhật ảnh xem trước ngay lập tức
+            }
+        }
+        reader.readAsDataURL(file);
+    }
+</script>
 </body>
 </html>

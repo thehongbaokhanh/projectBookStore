@@ -10,4 +10,5 @@ public interface IBookService extends IGenerationService<Book> {
     List<Book> findByTitle(String title);
     void  updateAvailableByQuantity(List<Book> bookList);
     void updateQuantityByTitle(String title, int newQuantity);
+    List<Book> findAllSortByAvailable();
 }

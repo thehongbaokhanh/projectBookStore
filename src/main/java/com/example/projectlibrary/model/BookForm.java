@@ -12,8 +12,9 @@ public class BookForm {
     private String description;
     private int price;
     private boolean available;
+    private int category;
 
-    public BookForm(Long id, MultipartFile image, String title, String author, int published, int quantity, String description, int price, boolean available) {
+    public BookForm(Long id, MultipartFile image, String title, String author, int published, int quantity, String description, int price, boolean available, int category) {
         this.id = id;
         this.image = image;
         this.title = title;
@@ -23,12 +24,13 @@ public class BookForm {
         this.description = description;
         this.price = price;
         this.available = available;
+        this.category = category;
     }
 
     public BookForm() {
     }
 
-    public BookForm(Long id, String title, String author, int published, int quantity, String description, int price, boolean available) {
+    public BookForm(Long id, String title, String author, int published, int quantity, String description, int price, boolean available, int category) {
     this.id = id;
     this.title = title;
     this.author = author;
@@ -37,6 +39,15 @@ public class BookForm {
     this.description = description;
     this.price = price;
     this.available = available;
+    this.category = category;
+    }
+
+    public int getCategory() {
+        return category;
+    }
+
+    public void setCategory(int category) {
+        this.category = category;
     }
 
     public Long getId() {

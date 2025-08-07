@@ -85,6 +85,7 @@
         }
 
         .form-group input,
+        .form-group select,
         .form-group textarea {
             width: 100%;
             padding: 12px;
@@ -94,6 +95,7 @@
         }
 
         .form-group input:focus,
+        .form-group select:focus,
         .form-group textarea:focus {
             border-color: #52796f;
             outline: none;
@@ -107,32 +109,53 @@
         }
 
         .btn {
+            display: inline-block;             /* Đảm bảo a và button cùng kiểu */
             padding: 10px 25px;
             border: none;
             border-radius: 6px;
             font-weight: bold;
             cursor: pointer;
             font-size: 1rem;
+            text-decoration: none;             /* Bỏ gạch chân cho thẻ a */
+            text-align: center;                /* Căn giữa nội dung */
+            font-family: inherit;              /* Giữ font đồng bộ */
         }
 
+
         .btn-submit {
-            background-color: #2a9d8f;
+            background-color: #28a745; /* Màu xanh lá cây */
             color: white;
         }
 
         .btn-submit:hover {
-            background-color: #21867a;
+            background-color: #218838; /* Màu xanh đậm hơn khi hover */
         }
 
         .btn-cancel {
-            background-color: #adb5bd;
+            background-color: #dc3545; /* Màu đỏ */
             color: white;
+            text-decoration: none;
         }
 
         .btn-cancel:hover {
-            background-color: #868e96;
+            background-color: #c82333; /* Màu đỏ đậm hơn khi hover */
+            text-decoration: none;
+        }
+
+        .image-preview {
+            display: none;
+            margin: 0 auto 20px; /* Căn giữa và tạo khoảng cách dưới */
+            max-width: 100%;
+            max-height: 300px;
+            border-radius: 6px;
+            object-fit: cover;
+        }
+
+        .image-container {
+            text-align: center; /* Căn giữa nội dung trong container */
         }
     </style>
+
 </head>
 <body>
 
@@ -140,7 +163,7 @@
     <h2>📚 Admin</h2>
     <a th:href="@{/admin/homeBookAdmin}">📘 Quản lý sách</a>
     <a th:href="@{/admin/rent}">📖 Quản lý thuê sách</a>
-    <a th:href="@{/admin/homeUserAdmin}">👤 Quản lý người dùng</a>
+    <a th:href="@{/admin/homeUser  Admin}">👤 Quản lý người dùng</a>
     <a th:href="@{/admin/homeBookAdmin}">⚙️ Cài đặt</a>
     <a href="#" onclick="confirmLogout()">🚪 Đăng xuất</a>
 </nav>
@@ -152,7 +175,13 @@
             <input type="hidden" th:field="*{id}"/>
             <div class="form-group">
                 <label for="image">Hình ảnh</label>
-                <input type="file" id="image" th:field="*{image}"/>
+                <div class="image-container">
+                    <img id="imagePreview"
+                         class="image-preview"
+                         th:src="${image != null} ? '/image/' + ${image} : ''"
+                         th:if="${image != null}" />
+                </div>
+                <input type="file" id="image" th:field="*{image}" accept="image/*" onchange="previewImage(event)" />
             </div>
             <div class="form-group">
                 <label for="title">Tên sách</label>
@@ -171,6 +200,18 @@
                 <textarea id="description" th:field="*{description}" rows="4"></textarea>
             </div>
             <div class="form-group">
+                <label for="category">Thể loại sách</label>
+                <select id="category" name="available" class="form-control" th:field="*{category}">
+                    <option th:value="0">văn hóa ngôn ngữ</option>
+                    <option th:value="1">văn hóa cổ điển</option>
+                    <option th:value="2">văn hóa ngôn ngữ</option>
+                    <option th:value="3">văn hóa ngôn ngữ</option>
+                    <option th:value="4">văn hóa ngôn ngữ</option>
+                    <option th:value="5">văn hóa ngôn ngữ</option>
+                    <option th:value="6">văn hóa ngôn ngữ</option>
+                </select>
+            </div>
+            <div class="form-group">
                 <label for="quantity">Số lượng</label>
                 <input type="number" id="quantity" th:field="*{quantity}" min="1" required/>
             </div>
@@ -178,18 +219,42 @@
                 <label for="price">Giá tiền ($)</label>
                 <input type="number" id="price" th:field="*{price}" min="1" required/>
             </div>
-            <input type="hidden" th:field="*{available}" >
-
+            <div class="form-group">
+                <label for="status">Trạng thái</label>
+                <select id="status" name="available" class="form-control" th:field="*{available}">
+                    <option th:value="true">Available</option>
+                    <option th:value="false">Unavailable</option>
+                </select>
+            </div>
             <div class="form-actions">
                 <button type="submit" class="btn btn-submit"
                         th:text="${isEdit} ? '💾 Cập nhật' : '✔ Thêm sách'">
-                    ✔ Thêm sách
+                    Thêm sách
                 </button>
-                <a th:href="@{/admin/homeBookAdmin}" class="btn btn-cancel">❌ Hủy</a>
+                <a th:href="@{/admin/homeBookAdmin}" class="btn btn-cancel">Hủy</a>
             </div>
         </form>
     </div>
 </main>
+<script>
+    function previewImage(event) {
+        const imagePreview = document.getElementById('imagePreview');
+        const file = event.target.files[0];
+        if (file) {
+            imagePreview.src = URL.createObjectURL(file);
+            imagePreview.style.display = 'block';
+        } else {
+            imagePreview.style.display = 'none'; // Ẩn hình ảnh nếu không có file
+        }
+    }
 
+    // Hiển thị hình ảnh nếu đã có từ controller
+    document.addEventListener("DOMContentLoaded", function() {
+        const imagePreview = document.getElementById('imagePreview');
+        if (imagePreview.src) {
+            imagePreview.style.display = 'block'; // Hiển thị hình ảnh nếu có
+        }
+    });
+</script>
 </body>
 </html>

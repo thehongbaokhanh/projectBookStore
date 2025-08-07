@@ -41,7 +41,7 @@ import java.util.Properties;
 public class AppConfiguration implements WebMvcConfigurer, ApplicationContextAware {
     private ApplicationContext applicationContext;
 
-    @Value("${upload}")
+    @Value("${img_book_path}")
     public String upload;
 
     @Override
@@ -118,10 +118,9 @@ public class AppConfiguration implements WebMvcConfigurer, ApplicationContextAwa
         properties.setProperty("hibernate.dialect", "org.hibernate.dialect.MySQL8Dialect");
         return properties;
     }
-
     @Override
     public void addResourceHandlers(ResourceHandlerRegistry registry) {
-        registry.addResourceHandler("/image/**")
+        registry.addResourceHandler("/image/book/")
                 .addResourceLocations("file:" + upload);
     }
 

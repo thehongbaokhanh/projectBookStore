@@ -1,6 +1,7 @@
 package com.example.projectlibrary.controller;
 
 import com.example.projectlibrary.model.User;
+import com.example.projectlibrary.model.UserForm;
 import com.example.projectlibrary.service.authenticate.IAuthenticateService;
 import com.example.projectlibrary.service.book.IBookService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -51,13 +52,13 @@ public class AuthenticateController {
 
     @GetMapping("/register")
     public String register(Model model) {
-        User user = new User();
+        UserForm user = new UserForm();
         model.addAttribute("user", user);
         return "authenticate/register";
     }
 
     @PostMapping("/register")
-    public String processRegister(@ModelAttribute("user") @Valid User user, BindingResult bindingResult, Model model) {
+    public String processRegister(@ModelAttribute("user") @Valid UserForm user, BindingResult bindingResult, Model model) {
 
         // Kiểm tra confirm password
         if (!user.getPassword().equals(user.getConfirmPassword())) {
@@ -72,9 +73,9 @@ public class AuthenticateController {
         if (bindingResult.hasErrors()) {
             return "authenticate/register";
         }
-
         user.setRole("user");
-        authenticateService.save(user);
+        User userMain = new User(user.getId(), user.getUsername(), user.getPassword(), user.getEmail(), user.getRole());
+        authenticateService.save(userMain);
         return "redirect:/authenticate";
     }
 

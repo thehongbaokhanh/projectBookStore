@@ -19,10 +19,12 @@ public class Book {
     private int price;
     private boolean available;
 
+    private int category;
+
     public Book() {
     }
 
-    public Book(Long id, String image, String title, String author, int published, int quantity, String description, int price, boolean available) {
+    public Book(Long id, String image, String title, String author, int published, int quantity, String description, int price, boolean available, int category) {
         this.id = id;
         this.title = title;
         this.image = image;
@@ -32,6 +34,15 @@ public class Book {
         this.description = description;
         this.price = price;
         this.available = available;
+        this.category = category;
+    }
+
+    public int getCategory() {
+        return category;
+    }
+
+    public void setCategory(int category) {
+        this.category = category;
     }
 
     public Long getId() {

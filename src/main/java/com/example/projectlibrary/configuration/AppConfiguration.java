@@ -41,8 +41,11 @@ import java.util.Properties;
 public class AppConfiguration implements WebMvcConfigurer, ApplicationContextAware {
     private ApplicationContext applicationContext;
 
-    @Value("${img_path}")
-    public String upload;
+    @Value("${img_book_path}")
+    public String bookUpload;
+
+    @Value("${img_user_avatar_path}")
+    public String avatarUpload;
 
     @Override
     public void setApplicationContext(ApplicationContext applicationContext) throws BeansException {
@@ -118,11 +121,13 @@ public class AppConfiguration implements WebMvcConfigurer, ApplicationContextAwa
         properties.setProperty("hibernate.dialect", "org.hibernate.dialect.MySQL8Dialect");
         return properties;
     }
-
     @Override
     public void addResourceHandlers(ResourceHandlerRegistry registry) {
-        registry.addResourceHandler("/image/**")
-                .addResourceLocations("file:" + upload);
+        registry.addResourceHandler("/image/book/**")
+                .addResourceLocations("file:" + bookUpload);
+
+        registry.addResourceHandler("/image/avatar/**")
+                .addResourceLocations("file:" + avatarUpload);
     }
 
     @Bean(name = "multipartResolver")

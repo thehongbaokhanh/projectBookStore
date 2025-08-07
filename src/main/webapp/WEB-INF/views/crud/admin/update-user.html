@@ -1,10 +1,253 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
 <head>
-  <meta charset="UTF-8">
-  <title>$Title$</title>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Thêm người dùng</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background-color: #f5f7fa;
+            display: flex;
+        }
+
+        nav.sidebar {
+            width: 220px;
+            background-color: #2f3e46;
+            height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            padding-top: 20px;
+        }
+
+        nav.sidebar h2 {
+            color: #fff;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        nav.sidebar a {
+            display: block;
+            padding: 12px 20px;
+            color: #cfd8dc;
+            text-decoration: none;
+        }
+
+        nav.sidebar a:hover,
+        nav.sidebar a.active {
+            background-color: #354f52;
+            color: #fff;
+        }
+
+        main.content {
+            margin-left: 220px;
+            width: calc(100% - 220px);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .form-container {
+            background-color: #fff;
+            padding: 30px 40px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 600px;
+        }
+
+        .form-container h2 {
+            margin-bottom: 20px;
+            text-align: center;
+            color: #2f3e46;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: #354f52;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            border-color: #2a9d8f;
+            outline: none;
+        }
+
+        .form-actions {
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+            margin: 0 10px;
+        }
+
+        .btn-submit {
+            background-color: #28a745; /* Màu xanh lá cây */
+            color: white;
+        }
+
+        .btn-submit:hover {
+            background-color: #218838; /* Màu xanh đậm hơn khi hover */
+        }
+
+        .btn-cancel {
+            background-color: #dc3545; /* Màu đỏ */
+            color: white;
+        }
+
+        .btn-cancel:hover {
+            background-color: #c82333; /* Màu đỏ đậm hơn khi hover */
+        }
+
+        .field-error {
+            color: red;
+            font-size: 0.9em;
+            margin-top: 5px;
+        }
+
+        .image-preview {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        .image-preview img {
+            max-width: 100%;
+            max-height: 200px;
+            border-radius: 8px;
+            object-fit: cover;
+        }
+    </style>
 </head>
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <body>
-$END$
+
+<nav class="sidebar">
+    <h2>📚 Admin</h2>
+    <a th:href="@{/admin/homeBookAdmin}">📘 Quản lý sách</a>
+    <a th:href="@{/admin/rent}">📖 Quản lý thuê sách</a>
+    <a th:href="@{/admin/homeUser Admin}">👤 Quản lý người dùng</a>
+    <a th:href="@{/admin/homeBookAdmin}">⚙️ Cài đặt</a>
+    <a href="#" onclick="confirmLogout()">🚪 Đăng xuất</a>
+</nav>
+
+<main class="content">
+    <div class="form-container">
+        <h2>Thêm người dùng</h2>
+
+        <form th:action="@{/admin/saveUser}" method="post" th:object="${user}" enctype="multipart/form-data">
+            <input type="hidden" th:field="*{id}"/>
+
+            <div class="form-group">
+                <label>Ảnh đại diện</label>
+                <input type="file" accept="image/*" th:field="*{profileImage}" onchange="previewImage(event)"/>
+                <div class="image-preview" id="imagePreview">
+                    <img id="preview" src="#" alt="Ảnh đại diện" style="display: none;"/>
+                </div>
+                <div th:if="${#fields.hasErrors('profileImage')}" th:errors="*{profileImage}" class="field-error"></div>
+            </div>
+
+            <div class="form-group">
+                <label>Tên đăng nhập</label>
+                <input type="text" th:field="*{username}" required/>
+                <div th:if="${#fields.hasErrors('username')}" th:errors="*{username}" class="field-error"></div>
+            </div>
+
+            <div class="form-group">
+                <label>Mật khẩu</label>
+                <input type="password" th:field="*{password}" required/>
+                <div th:if="${#fields.hasErrors('password')}" th:errors="*{password}" class="field-error"></div>
+            </div>
+
+            <div class="form-group">
+                <label>Email</label>
+                <input type="email" th:field="*{email}" required/>
+                <div th:if="${#fields.hasErrors('email')}" th:errors="*{email}" class="field-error"></div>
+            </div>
+
+            <div class="form-group">
+                <label>Quyền</label>
+                <select th:field="*{role}">
+                    <option value="admin">Admin</option>
+                    <option value="user">User </option>
+                </select>
+                <div th:if="${#fields.hasErrors('role')}" th:errors="*{role}" class="field-error"></div>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-submit">Thêm người dùng</button>
+                <a th:href="@{/admin/homeUser Admin}" class="btn btn-cancel">Hủy</a>
+            </div>
+        </form>
+    </div>
+</main>
+
+<script>
+    function confirmLogout() {
+        Swal.fire({
+            title: 'Bạn có chắc chắn muốn đăng xuất?',
+            text: "Bạn sẽ phải đăng nhập lại để tiếp tục.",
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#d33',
+            cancelButtonColor: '#3085d6',
+            confirmButtonText: 'Đăng xuất',
+            cancelButtonText: 'Hủy'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                window.location.href = '/authenticate/logout';
+            }
+        });
+    }
+
+    function previewImage(event) {
+        const imagePreview = document.getElementById('imagePreview');
+        const preview = document.getElementById('preview');
+        const file = event.target.files[0];
+
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                preview.src = e.target.result;
+                preview.style.display = 'block';
+            }
+            reader.readAsDataURL(file);
+        } else {
+            preview.src = '#';
+            preview.style.display = 'none';
+        }
+    }
+</script>
+
 </body>
 </html>

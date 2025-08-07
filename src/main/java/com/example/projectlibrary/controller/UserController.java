@@ -37,13 +37,19 @@ public class UserController {
     @GetMapping("")
     public String index(Model model, HttpSession session) {
         cart = (Cart) session.getAttribute("cartList");
+        User user = (User) session.getAttribute("userMain");
         if (cart == null) {
             cart = new Cart(new ArrayList<>());
+        }
+        if (user == null) {
+            model.addAttribute("userMain", null);
+        }else {
+            model.addAttribute("userMain", user);
         }
         model.addAttribute("cartList", cart.getSoldProductList());
         model.addAttribute("cartItemCount", cart.getSoldProductList().size());
         bookService.updateAvailableByQuantity(bookService.findAll());
-        model.addAttribute("books", bookService.findAll());
+        model.addAttribute("books", bookService.findAllSortByAvailable());
         return "user/home-book-user";
     }
 
@@ -54,35 +60,6 @@ public class UserController {
         return "user/home-setting-user";
     }
 
-    @GetMapping("/editUser/{id}")
-    public String editUser(@PathVariable Long id, Model model) {
-        model.addAttribute("user", authenticateService.findById(id));
-        model.addAttribute("formTitle", "✏️ Cập nhật tài khoản");
-        model.addAttribute("isEdit", true);
-        return "crud/user/create-and-update-user";
-    }
-
-    @PostMapping("/saveUser")
-    public String processRegister(@ModelAttribute("user") @Valid User user,
-                                  BindingResult bindingResult, Model model, HttpSession session) {
-        boolean isCreate = (user.getId() == null || user.getId() == 0);
-        // Kiểm tra confirm password
-        if (!user.getPassword().equals(user.getConfirmPassword())) {
-            bindingResult.rejectValue("confirmPassword", "error.authenticate", "Mật khẩu xác nhận không khớp");
-        }
-        // Chỉ kiểm tra trùng username khi thêm mới
-        if (isCreate && authenticateService.existsByUsername(user.getUsername())) {
-            bindingResult.rejectValue("username", "error.authenticate", "Tên đăng nhập đã tồn tại");
-        }
-        if (bindingResult.hasErrors()) {
-            model.addAttribute("formTitle", isCreate ? "Thêm người dùng mới" : "Cập nhật người dùng");
-            model.addAttribute("isEdit", !isCreate);
-            return "crud/user/create-and-update-user";
-        }
-        authenticateService.save(user);
-        session.setAttribute("userMain", authenticateService.findById(user.getId()));
-        return "redirect:/homeWorkSpace/settings";
-    }
     @GetMapping("/search")
     public String search(@RequestParam("keyword") String keyword, Model model) {
         model.addAttribute("books", bookService.findByTitle(keyword));

@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
-    <title>Thêm sách mới</title>
+    <title>Thêm người dùng</title>
     <style>
         * {
             box-sizing: border-box;
@@ -82,7 +82,6 @@
         }
 
         .form-group input,
-        .form-group textarea,
         .form-group select {
             width: 100%;
             padding: 12px;
@@ -103,36 +102,60 @@
         }
 
         .btn {
-            padding: 10px 20px;
+            display: inline-block;
+            padding: 10px 25px;
             border: none;
             border-radius: 6px;
             font-weight: bold;
             cursor: pointer;
-            margin: 0 10px;
+            font-size: 1rem;
+            text-decoration: none;
+            text-align: center;
+            font-family: inherit;
         }
 
         .btn-submit {
-            background-color: #2a9d8f;
+            background-color: #28a745;
             color: white;
         }
 
         .btn-submit:hover {
-            background-color: #21867a;
+            background-color: #218838;
         }
 
         .btn-cancel {
-            background-color: #adb5bd;
+            background-color: #dc3545;
             color: white;
+            text-decoration: none;
         }
 
         .btn-cancel:hover {
-            background-color: #868e96;
+            background-color: #c82333;
+            text-decoration: none;
         }
 
         .field-error {
             color: red;
             font-size: 0.9em;
             margin-top: 5px;
+        }
+
+        .image-preview {
+            display: flex;
+            justify-content: center; /* Căn giữa theo chiều ngang */
+            align-items: center; /* Căn giữa theo chiều dọc */
+            margin: 0 auto; /* Căn giữa phần tử cha */
+            margin-bottom: 20px;
+            width: 150px; /* Đặt chiều rộng cho hình cầu */
+            height: 150px; /* Đặt chiều cao cho hình cầu */
+            overflow: hidden; /* Ẩn phần ảnh vượt ra ngoài hình cầu */
+            border-radius: 50%; /* Tạo hình cầu */
+        }
+
+        .image-preview img {
+            width: 100%; /* Đảm bảo ảnh chiếm toàn bộ chiều rộng */
+            height: 100%; /* Đảm bảo ảnh chiếm toàn bộ chiều cao */
+            object-fit: cover; /* Cắt ảnh để phù hợp với hình cầu */
         }
     </style>
 </head>
@@ -151,9 +174,18 @@
 
 <main class="content">
     <div class="form-container">
-        <h2 th:text="${formTitle}">Thêm người dùng</h2>
-        <form th:action="@{/admin/saveUser}" method="post" th:object="${user}">
+        <h2>Thêm người dùng</h2>
+
+        <form th:action="@{/admin/createUser}" method="post" th:object="${user}" enctype="multipart/form-data">
             <input type="hidden" th:field="*{id}"/>
+
+            <div class="form-group">
+                <label>Ảnh đại diện</label>
+                <div class="image-preview" id="imagePreview">
+                    <img id="preview" src="#" alt="Ảnh đại diện" style="display: none;"/>
+                </div>
+                <input type="file" accept="image/*" th:field="*{image}" onchange="previewImage(event)"/>
+            </div>
 
             <div class="form-group">
                 <label>Tên đăng nhập</label>
@@ -163,16 +195,8 @@
 
             <div class="form-group">
                 <label>Mật khẩu</label>
-                <input type="password" th:if="${!isEdit}" th:field="*{password}" required/>
-                <input type="text" th:if="${isEdit}" th:field="*{password}" required/>
+                <input type="password" th:field="*{password}" required/>
                 <div th:if="${#fields.hasErrors('password')}" th:errors="*{password}" class="field-error"></div>
-            </div>
-
-            <div class="form-group">
-                <label>Xác nhận mật khẩu</label>
-                <input type="password" th:if="${!isEdit}" th:field="*{confirmPassword}" required/>
-                <input type="text" th:if="${isEdit}" th:field="*{confirmPassword}" required/>
-                <div th:if="${#fields.hasErrors('confirmPassword')}" th:errors="*{confirmPassword}" class="field-error"></div>
             </div>
 
             <div class="form-group">
@@ -185,16 +209,14 @@
                 <label>Quyền</label>
                 <select th:field="*{role}">
                     <option value="admin">Admin</option>
-                    <option value="user">User</option>
+                    <option value="user">User  </option>
                 </select>
                 <div th:if="${#fields.hasErrors('role')}" th:errors="*{role}" class="field-error"></div>
             </div>
 
             <div class="form-actions">
-                <button type="submit" class="btn btn-submit"
-                        th:text="${isEdit} ? '💾 Cập nhật' : '✔ Thêm người dùng'">
-                </button>
-                <a th:href="@{/admin/homeUserAdmin}" class="btn btn-cancel">❌ Hủy</a>
+                <button type="submit" class="btn btn-submit">Thêm</button>
+                <a th:href="@{/admin/homeUserAdmin}" class="btn btn-cancel">Hủy</a>
             </div>
         </form>
     </div>
@@ -217,7 +239,24 @@
             }
         });
     }
-</script>
 
+    function previewImage(event) {
+        const imagePreview = document.getElementById('imagePreview');
+        const preview = document.getElementById('preview');
+        const file = event.target.files[0];
+
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                preview.src = e.target.result;
+                preview.style.display = 'block';
+            }
+            reader.readAsDataURL(file);
+        } else {
+            preview.src = '#';
+            preview.style.display = 'none';
+        }
+    }
+</script>
 </body>
 </html>
